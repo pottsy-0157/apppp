@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Performance Analytics</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 3rem;
+      }
+      .stat-card {
+        background: var(--panel-color);
+        padding: 1.5rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+      .stat-card:hover {
+        border-color: var(--accent-color);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+      }
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent-color), transparent);
+      }
+      .stat-icon {
+        font-size: 1.5rem;
+        color: var(--accent-color);
+        margin-bottom: 0.5rem;
+        opacity: 0.8;
+      }
+      .stat-value {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: var(--accent-color);
+        line-height: 1;
+        margin-bottom: 0.3rem;
+      }
+      .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .milestone-track {
+        margin-top: 3rem;
+      }
+      .milestone {
+        background: var(--panel-color);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+      .milestone:hover {
+        border-color: rgba(255, 215, 0, 0.3);
+        transform: translateX(4px);
+      }
+      .milestone.completed {
+        border-color: var(--accent-color);
+        background: linear-gradient(
+          90deg,
+          rgba(255, 215, 0, 0.05) 0%,
+          transparent 100%
+        );
+      }
+      .milestone.completed::before {
+        content: "✓";
+        position: absolute;
+        top: 1.5rem;
+        right: 1.5rem;
+        font-size: 2rem;
+        color: var(--accent-color);
+        opacity: 0.2;
+      }
+      .milestone-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+      }
+      .milestone-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+      .milestone-status {
+        color: var(--accent-color);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+        padding: 0.25rem 0.75rem;
+        background: rgba(255, 215, 0, 0.1);
+        border-radius: 12px;
+      }
+      .milestone-status.locked {
+        color: var(--text-muted);
+        background: rgba(136, 136, 136, 0.1);
+      }
+      .progress-bar {
+        height: 8px;
+        background: var(--bg-color);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 0.8rem;
+        position: relative;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent-color), #ffed4e);
+        transition: width 0.5s ease;
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+      }
+      .milestone-desc {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 3rem 2rem;
+        color: var(--text-muted);
+      }
+      .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+      }
+      .empty-state h3 {
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+      }
+      .empty-state p {
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <a href="index.html" class="logo">PROGRESS<span>TRACKER</span></a>
+        <div style="display: flex; gap: 1rem">
+          <a href="workouts.html" class="btn btn-sm btn-secondary">Workouts</a>
+          <a href="history.html" class="btn btn-sm btn-secondary">History</a>
+          <a href="goals.html" class="btn btn-sm btn-secondary">Goals</a>
+          <a href="exercises.html" class="btn btn-sm btn-secondary"
+            >Exercises</a
+          >
+          <a href="account.html" class="btn btn-sm btn-secondary">Account</a>
+        </div>
+      </div>
+
+      <h2>Performance Analytics</h2>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-dumbbell"></i></div>
+          <div class="stat-value" id="totalWorkouts">0</div>
+          <div class="stat-label">Sessions Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-clock"></i></div>
+          <div class="stat-value" id="totalTime">0h</div>
+          <div class="stat-label">Training Volume</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-fire"></i></div>
+          <div class="stat-value" id="currentStreak">0</div>
+          <div class="stat-label">Active Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+          <div class="stat-value" id="completionRate">0%</div>
+          <div class="stat-label">Completion Rate</div>
+        </div>
+      </div>
+
+      <!-- Charts Section -->
+      <div style="margin-bottom: 3rem">
+        <h3 style="margin-bottom: 1.5rem">Progress Charts</h3>
+
+        <!-- Consistency Heatmap -->
+        <div class="card" style="margin-bottom: 2rem">
+          <h4 style="margin-bottom: 1.5rem">Consistency Heatmap (Last Year)</h4>
+          <div id="heatmapContainer"></div>
+        </div>
+
+        <!-- Weight Progression Chart -->
+        <div class="card" style="margin-bottom: 2rem">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 1.5rem;
+            "
+          >
+            <h4 style="margin: 0">Weight Progression</h4>
+            <select
+              id="exerciseSelector"
+              style="width: 200px; margin-bottom: 0"
+            >
+              <option value="">Select Exercise</option>
+            </select>
+          </div>
+          <canvas id="weightChart" height="80"></canvas>
+        </div>
+
+        <!-- Weekly Volume Chart -->
+        <div class="card" style="margin-bottom: 2rem">
+          <h4 style="margin-bottom: 1.5rem">Weekly Workout Volume</h4>
+          <canvas id="volumeChart" height="80"></canvas>
+        </div>
+
+        <!-- Body Weight Chart -->
+        <div class="card" style="margin-bottom: 2rem">
+          <h4 style="margin-bottom: 1.5rem">Body Weight Progress</h4>
+          <canvas id="bodyWeightChart" height="80"></canvas>
+        </div>
+      </div>
+
+      <!-- Milestones Section -->
+      <div class="milestone-track">
+        <h3 style="margin-bottom: 1.5rem">Achievement Milestones</h3>
+        <div id="milestonesContainer"></div>
+      </div>
+    </div>
+
+    <script src="theme-toggle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="heatmap.js"></script>
+    <script src="bottom-nav.js"></script>
+
+    <script src="sounds.js"></script>
+    <script src="stats.js"></script>
+    <script>
+      const milestones = [
+        {
+          title: "First Session",
+          desc: "Complete your first training session",
+          target: 1,
+        },
+        {
+          title: "Foundation",
+          desc: "Complete 5 training sessions",
+          target: 5,
+        },
+        {
+          title: "Consistency",
+          desc: "Complete 10 training sessions",
+          target: 10,
+        },
+        {
+          title: "Commitment",
+          desc: "Complete 25 training sessions",
+          target: 25,
+        },
+        {
+          title: "Elite Performance",
+          desc: "Complete 50 training sessions",
+          target: 50,
+        },
+        {
+          title: "Master Level",
+          desc: "Complete 100 training sessions",
+          target: 100,
+        },
+        {
+          title: "Week Streak",
+          desc: "Train for 7 consecutive days",
+          target: 7,
+          type: "streak",
+        },
+        {
+          title: "Volume Milestone",
+          desc: "Accumulate 10 hours of training",
+          target: 36000,
+          type: "time",
+        },
+      ];
+
+      // Load history
+      const history = JSON.parse(
+        localStorage.getItem("workoutHistory") || "[]"
+      );
+
+      // Calculate stats
+      const totalWorkouts = history.length;
+      const totalSeconds = history.reduce(
+        (sum, w) => sum + (w.duration || 0),
+        0
+      );
+      const totalHours = Math.floor(totalSeconds / 3600);
+      const totalMinutes = Math.floor((totalSeconds % 3600) / 60);
+
+      // Calculate streak
+      function calculateStreak() {
+        if (history.length === 0) return 0;
+        const dates = history
+          .map((w) => new Date(w.completedAt).toDateString())
+          .sort();
+        const uniqueDates = [...new Set(dates)].sort(
+          (a, b) => new Date(b) - new Date(a)
+        );
+        let streak = 0;
+        let currentDate = new Date();
+        for (let i = 0; i < uniqueDates.length; i++) {
+          const workoutDate = new Date(uniqueDates[i]);
+          const daysDiff = Math.floor(
+            (currentDate - workoutDate) / (1000 * 60 * 60 * 24)
+          );
+          if (daysDiff === i) streak++;
+          else break;
+        }
+        return streak;
+      }
+
+      const streak = calculateStreak();
+      const completionRate = totalWorkouts > 0 ? 100 : 0;
+
+      // Update stats
+      document.getElementById("totalWorkouts").textContent = totalWorkouts;
+      document.getElementById("totalTime").textContent =
+        totalHours > 0 ? `${totalHours}h ${totalMinutes}m` : `${totalMinutes}m`;
+      document.getElementById("currentStreak").textContent = streak;
+      document.getElementById(
+        "completionRate"
+      ).textContent = `${completionRate}%`;
+
+      // Render milestones
+      const container = document.getElementById("milestonesContainer");
+      milestones.forEach((milestone) => {
+        let current, target;
+        if (milestone.type === "streak") {
+          current = streak;
+          target = milestone.target;
+        } else if (milestone.type === "time") {
+          current = totalSeconds;
+          target = milestone.target;
+        } else {
+          current = totalWorkouts;
+          target = milestone.target;
+        }
+
+        const completed = current >= target;
+        const progress = Math.min((current / target) * 100, 100);
+
+        const div = document.createElement("div");
+        div.className = `milestone ${completed ? "completed" : ""}`;
+        div.innerHTML = `
+        <div class="milestone-header">
+          <div class="milestone-title">${milestone.title}</div>
+          <div class="milestone-status ${completed ? "" : "locked"}">${
+          completed ? "COMPLETED" : "IN PROGRESS"
+        }</div>
+        </div>
+        <div class="milestone-desc">${milestone.desc}</div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: ${progress}%"></div>
+        </div>
+      `;
+        container.appendChild(div);
+      });
+    </script>
+  </body>
+</html>

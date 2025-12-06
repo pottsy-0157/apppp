@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workout Templates</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <a href="index.html" class="logo">PROGRESS<span>TRACKER</span></a>
+        <div style="display: flex; gap: 1rem">
+          <a href="workouts.html" class="btn btn-sm btn-secondary"
+            >My Workouts</a
+          >
+          <a href="admin.html" class="btn btn-sm btn-secondary">Admin</a>
+        </div>
+      </div>
+
+      <h2>Workout Templates</h2>
+      <p style="color: var(--text-muted); margin-bottom: 2rem">
+        Choose from pre-built templates or create your own custom workout plan.
+      </p>
+
+      <!-- Category Filter -->
+      <div style="margin-bottom: 2rem">
+        <div class="btn-group" id="categoryFilter">
+          <button class="btn btn-sm active" data-category="all">All</button>
+          <button class="btn btn-sm" data-category="Strength">Strength</button>
+          <button class="btn btn-sm" data-category="Cardio">Cardio</button>
+          <button class="btn btn-sm" data-category="Functional">
+            Functional
+          </button>
+          <button class="btn btn-sm" data-category="Beginner">Beginner</button>
+          <button class="btn btn-sm" data-category="Custom">Custom</button>
+        </div>
+      </div>
+
+      <!-- Templates Grid -->
+      <div id="templatesGrid" class="templates-grid"></div>
+    </div>
+
+    <script src="theme-toggle.js"></script>
+    <script src="toast.js"></script>
+    <script src="confirm-dialog.js"></script>
+    <script src="workout-templates.js"></script>
+    <script>
+      // Render templates
+      function renderTemplates(category = "all") {
+        const grid = document.getElementById("templatesGrid");
+        const allTemplates = WorkoutTemplates.getAllTemplates();
+
+        grid.innerHTML = "";
+
+        Object.entries(allTemplates).forEach(([id, template]) => {
+          if (category !== "all" && template.category !== category) return;
+
+          const card = document.createElement("div");
+          card.className = "template-card";
+          card.innerHTML = `
+            <div class="template-header">
+              <h3>${template.name}</h3>
+              <span class="template-badge">${template.category}</span>
+            </div>
+            <p class="template-description">${template.description}</p>
+            <div class="template-stats">
+              <span><i class="fas fa-calendar"></i> ${template.workouts.length} workouts/week</span>
+            </div>
+            <div class="template-actions">
+              <button class="btn btn-sm btn-secondary" onclick="viewTemplate('${id}')">
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button class="btn btn-sm btn-primary" onclick="applyTemplate('${id}')">
+                <i class="fas fa-check"></i> Apply
+              </button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        if (grid.children.length === 0) {
+          grid.innerHTML =
+            '<p style="text-align: center; color: var(--text-muted); padding: 3rem;">No templates found in this category.</p>';
+        }
+      }
+
+      // View template details
+      window.viewTemplate = function (id) {
+        const template = WorkoutTemplates.getAllTemplates()[id];
+        if (!template) return;
+
+        let details = `${template.name}\n\n${template.description}\n\n`;
+        template.workouts.forEach((w, i) => {
+          details += `\n${i + 1}. ${w.name} (${w.day})\n`;
+          details += `Time: ${w.time}\n`;
+          details += `Exercises:\n${w.exercises}\n`;
+        });
+
+        alert(details);
+      };
+
+      // Apply template
+      window.applyTemplate = async function (id) {
+        const template = WorkoutTemplates.getAllTemplates()[id];
+        if (!template) return;
+
+        const confirmed = await ConfirmDialog.show(
+          `This will add ${template.workouts.length} workouts from "${template.name}" to your schedule. Continue?`,
+          "Apply Template",
+          "Apply"
+        );
+
+        if (confirmed) {
+          WorkoutTemplates.applyTemplate(id);
+          setTimeout(() => (window.location.href = "workouts.html"), 1500);
+        }
+      };
+
+      // Category filter
+      document
+        .getElementById("categoryFilter")
+        .addEventListener("click", (e) => {
+          if (e.target.tagName === "BUTTON") {
+            document
+              .querySelectorAll("#categoryFilter button")
+              .forEach((b) => b.classList.remove("active"));
+            e.target.classList.add("active");
+            renderTemplates(e.target.dataset.category);
+          }
+        });
+
+      // Initial render
+      renderTemplates();
+    </script>
+
+    <style>
+      .btn-group {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .templates-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .template-card {
+        background: var(--panel-color);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        transition: all 0.3s;
+      }
+
+      .template-card:hover {
+        border-color: var(--accent-color);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2);
+      }
+
+      .template-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+      }
+
+      .template-header h3 {
+        margin: 0;
+        font-size: 1.2rem;
+      }
+
+      .template-badge {
+        background: var(--accent-color);
+        color: #000;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .template-description {
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+      }
+
+      .template-stats {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .template-stats i {
+        margin-right: 0.25rem;
+      }
+
+      .template-actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .template-actions button {
+        flex: 1;
+      }
+    </style>
+  </body>
+</html>

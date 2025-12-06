@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workout Session</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      #sessionScreen,
+      #workoutScreen {
+        display: none;
+      }
+      #sessionScreen.active,
+      #workoutScreen.active {
+        display: block;
+      }
+      .workout-screen {
+        min-height: 100vh;
+      }
+      .exercise-box {
+        background: var(--panel-color);
+        padding: 1.5rem;
+        border-radius: var(--radius-md);
+        margin-bottom: 1rem;
+        border: 1px solid var(--border-color);
+        transition: border-color 0.3s;
+      }
+      .exercise-box:hover {
+        border-color: var(--accent-color);
+      }
+      .exercise-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+      .set-row {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        margin: 0.75rem 0;
+      }
+      .set-row span {
+        min-width: 60px;
+        color: var(--text-secondary);
+      }
+      .input-box {
+        width: 90px;
+        padding: 0.6rem;
+        background: var(--bg-color);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: 1rem;
+        text-align: center;
+      }
+      .input-box:focus {
+        outline: none;
+        border-color: var(--accent-color);
+      }
+      .check-btn {
+        background: var(--panel-hover);
+        border: 1px solid var(--border-color);
+        padding: 0.6rem 1.2rem;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 600;
+      }
+      .check-btn:hover {
+        border-color: var(--accent-color);
+      }
+      .check-btn.done {
+        background: var(--accent-color);
+        color: #000;
+        border-color: var(--accent-color);
+      }
+      #emomOverlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--bg-color);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+      #emomOverlay.active {
+        display: flex;
+      }
+      #emomTimer {
+        font-size: 5rem;
+        font-weight: 900;
+        color: var(--accent-color);
+      }
+      .emom-controls {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+
+      /* Progress Indicator */
+      .progress-indicator {
+        background: var(--panel-color);
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--border-color);
+      }
+      .progress-text {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+      }
+      .progress-bar-container {
+        width: 100%;
+        height: 8px;
+        background: var(--bg-color);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent-color), #f39c12);
+        transition: width 0.3s ease;
+      }
+
+      /* Rest Timer */
+      .rest-timer-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 2000;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .rest-timer-overlay.active {
+        display: flex;
+      }
+      .rest-timer-display {
+        font-size: 6rem;
+        font-weight: 900;
+        color: var(--accent-color);
+        margin-bottom: 1rem;
+      }
+      .rest-timer-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+
+      /* Exercise Notes */
+      .exercise-notes {
+        margin-top: 0.75rem;
+        width: 100%;
+      }
+      .exercise-notes input {
+        width: 100%;
+        padding: 0.5rem;
+        background: var(--bg-color);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: 0.9rem;
+      }
+
+      /* Enhanced Session Overview */
+      .exercise-list-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem 0;
+        margin-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-color);
+        transition: all 0.2s ease;
+      }
+      .exercise-list-item:last-child {
+        border-bottom: none;
+      }
+      .exercise-list-item:hover {
+        padding-left: 0.5rem;
+      }
+      .exercise-icon {
+        width: 44px;
+        height: 44px;
+        background: var(--panel-color);
+        color: var(--accent-color);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+      }
+      .exercise-info {
+        flex: 1;
+      }
+      .exercise-name {
+        font-weight: 600;
+        font-size: 1.05rem;
+        margin-bottom: 0.25rem;
+        color: var(--text-primary);
+      }
+      .exercise-meta {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      /* Enhanced Sets & Reps */
+      .sets-header {
+        display: grid;
+        grid-template-columns: 60px 1fr 1fr 50px;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-align: center;
+      }
+      .set-row {
+        display: grid;
+        grid-template-columns: 60px 1fr 1fr 50px;
+        gap: 0.75rem;
+        align-items: center;
+        margin-bottom: 0.75rem;
+      }
+      .set-badge {
+        background: var(--bg-color);
+        color: var(--text-secondary);
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        text-align: center;
+        border: 1px solid var(--border-color);
+      }
+      .input-box {
+        width: 100%;
+        padding: 0.75rem;
+        background: var(--bg-color);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: 1.1rem;
+        text-align: center;
+        transition: all 0.2s;
+      }
+      .input-box:focus {
+        border-color: var(--accent-color);
+        background: var(--panel-color);
+        box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.1);
+      }
+      .check-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="sessionScreen" class="active">
+      <div class="container">
+        <button
+          onclick="window.history.back()"
+          class="btn btn-sm btn-secondary"
+          style="margin-bottom: 1rem"
+        >
+          ← Back
+        </button>
+
+        <h1 id="sessionTitle">Loading...</h1>
+        <p id="sessionMeta" style="color: var(--text-muted)"></p>
+        <p
+          id="sessionDesc"
+          style="color: var(--accent-color); font-weight: 600"
+        ></p>
+
+        <button
+          id="startWorkoutBtn"
+          class="btn btn-primary btn-block"
+          style="margin: 2rem 0"
+        >
+          ▶ Start Workout
+        </button>
+
+        <div class="card">
+          <h3>Workout Overview</h3>
+          <div id="exerciseList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="workoutScreen">
+      <div class="container">
+        <button
+          id="backBtn"
+          class="btn btn-sm btn-secondary"
+          style="margin-bottom: 1rem"
+        >
+          ← Back
+        </button>
+
+        <h2 id="workoutTitle">Workout</h2>
+
+        <!-- Progress Indicator -->
+        <div class="progress-indicator">
+          <div class="progress-text" id="progressText">Exercise 1 of 1</div>
+          <div class="progress-bar-container">
+            <div
+              class="progress-bar-fill"
+              id="progressBar"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <p style="color: var(--text-muted)">
+          Timer: <span id="workoutTimer">00:00</span>
+        </p>
+
+        <div id="exercisesContainer"></div>
+
+        <div style="margin-top: 2rem">
+          <label
+            for="workoutNotes"
+            style="display: block; margin-bottom: 0.5rem; font-weight: 600"
+            >Workout Notes:</label
+          >
+          <textarea
+            id="workoutNotes"
+            rows="4"
+            placeholder="How did the workout feel? Any observations..."
+            style="
+              width: 100%;
+              padding: 0.75rem;
+              background: var(--bg-color);
+              border: 1px solid var(--border-color);
+              border-radius: var(--radius-sm);
+              color: var(--text-primary);
+              font-size: 1rem;
+              font-family: inherit;
+              resize: vertical;
+            "
+          ></textarea>
+        </div>
+
+        <button
+          id="finishBtn"
+          class="btn btn-primary btn-block"
+          style="margin-top: 2rem"
+        >
+          Finish Workout
+        </button>
+      </div>
+    </div>
+
+    <div id="emomOverlay">
+      <h1 style="color: var(--accent-color)">EMOM</h1>
+      <div id="emomTimer">00:00</div>
+      <div id="emomRound">Round 1</div>
+      <div class="emom-controls">
+        <button id="pauseEMOM" class="btn btn-secondary">Pause</button>
+        <button id="resetEMOM" class="btn btn-secondary">Reset</button>
+        <button id="exitEMOM" class="btn btn-danger">Exit</button>
+      </div>
+    </div>
+
+    <div id="restTimerOverlay" class="rest-timer-overlay">
+      <h2 style="color: var(--text-muted); margin-bottom: 1rem">REST</h2>
+      <div class="rest-timer-display" id="restTimerDisplay">00:00</div>
+      <div class="rest-timer-buttons">
+        <button class="btn btn-secondary" onclick="adjustRestTimer(30)">
+          +30s
+        </button>
+        <button class="btn btn-secondary" onclick="adjustRestTimer(-30)">
+          -30s
+        </button>
+        <button class="btn btn-danger" onclick="skipRest()">Skip</button>
+      </div>
+    </div>
+
+    <script src="theme-toggle.js"></script>
+    <script src="toast.js"></script>
+    <script src="confirm-dialog.js"></script>
+    <script src="rest-timer.js"></script>
+    <script src="pr-tracker.js"></script>
+    <script>
+      // Load workout
+      const workoutData = sessionStorage.getItem("selectedWorkout");
+      if (!workoutData) {
+        Toast.error("No workout selected");
+        setTimeout(() => (window.location.href = "workouts.html"), 2000);
+      }
+
+      const workout = JSON.parse(workoutData || "{}");
+
+      if (workoutData) {
+        document.getElementById("sessionTitle").textContent =
+          workout.name || "Workout";
+        document.getElementById("sessionMeta").textContent = `${
+          workout.day || ""
+        } • ${workout.time || ""}`;
+        document.getElementById("sessionDesc").textContent =
+          workout.encouragement || "";
+      }
+
+      // Parse workout
+      const rawLines = (workout.details || "")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l);
+      const exercises = [];
+
+      let i = 0;
+      while (i < rawLines.length) {
+        let line = rawLines[i];
+        const low = line.toLowerCase();
+
+        if (/^rest/i.test(low)) {
+          i++;
+          continue;
+        }
+
+        let ex = {};
+
+        // 1. EMOM
+        if (low.startsWith("emom")) {
+          const match = line.match(/emom\s*(\d+)\s*(min|rounds)?/i);
+          ex = {
+            name: line,
+            type: "EMOM",
+            rounds: match ? parseInt(match[1]) : 10,
+            work: 60,
+            rest: 0,
+          };
+          i++;
+        }
+        // 2. AMRAP
+        else if (low.includes("amrap")) {
+          ex = { name: line, type: "AMRAP" };
+          i++;
+        }
+        // 3. Strength (Sets x Reps)
+        else if (/\d+\s*[xX×]\s*\d+/.test(line)) {
+          const match = line.match(/(\d+)\s*[xX×]\s*(\d+)/);
+          ex = {
+            name: line,
+            type: "STRENGTH",
+            sets: parseInt(match[1]),
+            reps: parseInt(match[2]),
+          };
+          i++;
+        }
+        // 4. Cardio / Functional with Distance/Reps
+        else {
+          let type = "GENERIC";
+          let meta = "";
+          let icon = "fa-dumbbell";
+
+          // Detect specific types
+          if (low.includes("run") || low.includes("sprint")) {
+            type = "CARDIO";
+            icon = "fa-person-running";
+          } else if (low.includes("row")) {
+            type = "CARDIO";
+            icon = "fa-water";
+          } else if (low.includes("ski")) {
+            type = "CARDIO";
+            icon = "fa-person-skiing";
+          } else if (low.includes("bike") || low.includes("cycle")) {
+            type = "CARDIO";
+            icon = "fa-bicycle";
+          } else if (low.includes("burpee")) {
+            type = "FUNCTIONAL";
+            icon = "fa-person-jumping";
+          } else if (low.includes("sled")) {
+            type = "FUNCTIONAL";
+            icon = "fa-dolly";
+          } else if (low.includes("wall ball")) {
+            type = "FUNCTIONAL";
+            icon = "fa-basketball";
+          } else if (low.includes("jump")) {
+            type = "FUNCTIONAL";
+            icon = "fa-arrow-up";
+          }
+
+          // Extract distance or reps
+          const distMatch = line.match(/(\d+(\.\d+)?\s*(km|m|miles|mi))/i);
+          const repMatch = line.match(/(\d+)\s*reps?/i);
+
+          if (distMatch) {
+            meta = distMatch[0];
+          } else if (repMatch) {
+            meta = `${repMatch[1]} reps`;
+          }
+
+          ex = { name: line, type, icon, meta };
+          i++;
+        }
+        exercises.push(ex);
+      }
+
+      // Show overview
+      document.getElementById("exerciseList").innerHTML = exercises
+        .map((e, i) => {
+          let iconClass = e.icon || "fa-dumbbell";
+          let metaText = e.meta || "";
+
+          if (e.type === "EMOM") {
+            iconClass = "fa-stopwatch";
+            metaText = `${e.rounds} rounds • 60s work`;
+          } else if (e.type === "AMRAP") {
+            iconClass = "fa-fire";
+            metaText = "Max rounds";
+          } else if (e.type === "STRENGTH") {
+            metaText = `${e.sets} sets × ${e.reps} reps`;
+          }
+
+          let displayName = e.name.split("\n")[0];
+
+          return `
+            <div class="exercise-list-item">
+              <div class="exercise-icon"><i class="fas ${iconClass}"></i></div>
+              <div class="exercise-info">
+                <div class="exercise-name">${displayName}</div>
+                <div class="exercise-meta">${metaText}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      // Timer
+      let timerInterval, startTime;
+
+      function startTimer() {
+        clearInterval(timerInterval);
+        startTime = Date.now();
+        timerInterval = setInterval(() => {
+          const sec = Math.floor((Date.now() - startTime) / 1000);
+          const m = String(Math.floor(sec / 60)).padStart(2, "0");
+          const s = String(sec % 60).padStart(2, "0");
+          document.getElementById("workoutTimer").textContent = `${m}:${s}`;
+        }, 1000);
+      }
+
+      // Load workout screen
+      function loadWorkout() {
+        const container = document.getElementById("exercisesContainer");
+        container.innerHTML = "";
+
+        exercises.forEach((ex, index) => {
+          const box = document.createElement("div");
+          box.className = "exercise-box";
+
+          let html = `<div class="exercise-header"><span>${index + 1}. ${
+            ex.name.split("\n")[0]
+          }</span><span>${ex.type}</span></div>`;
+
+          if (ex.type === "EMOM") {
+            html += `<p>${ex.rounds} rounds • 60s work</p><button class="btn btn-primary" onclick="startEMOM(${ex.rounds})">Start EMOM</button>`;
+          } else if (ex.type === "AMRAP") {
+            html += `<div class="set-row"><span>Reps:</span><input type="number" class="input-box" placeholder="0"></div>`;
+          } else if (ex.type === "STRENGTH") {
+            html += `<div class="sets-header"><span>Set</span><span>Reps</span><span>Weight</span><span>Done</span></div>`;
+            for (let s = 1; s <= ex.sets; s++) {
+              html += `
+                <div class="set-row">
+                  <div class="set-badge">${s}</div>
+                  <input type="number" class="input-box" placeholder="${ex.reps}">
+                  <input type="number" class="input-box" placeholder="kg">
+                  <button class="check-btn" onclick="toggleSet(this)"><i class="fas fa-check"></i></button>
+                </div>`;
+            }
+          } else {
+            html += `<p>${ex.name}</p>`;
+          }
+
+          // Add exercise notes
+          html += `
+            <div class="exercise-notes">
+              <input type="text" placeholder="Notes (e.g., felt heavy, new PR!)" data-exercise-index="${index}">
+            </div>
+          `;
+
+          box.innerHTML = html;
+          container.appendChild(box);
+        });
+
+        startTimer();
+        updateProgress();
+      }
+
+      function toggleSet(btn) {
+        btn.classList.toggle("done");
+        if (btn.classList.contains("done")) {
+          // Start rest timer using RestTimer module (default 60s)
+          if (window.RestTimer) {
+            RestTimer.start(60);
+          } else {
+            // Fallback to existing startRestTimer if RestTimer not available
+            startRestTimer(60);
+          }
+        }
+        updateProgress();
+      }
+
+      // Rest Timer
+      let restTimerInterval, restTimeLeft;
+
+      function startRestTimer(seconds) {
+        restTimeLeft = seconds;
+        document.getElementById("restTimerOverlay").classList.add("active");
+        updateRestDisplay();
+
+        clearInterval(restTimerInterval);
+        restTimerInterval = setInterval(() => {
+          restTimeLeft--;
+          updateRestDisplay();
+
+          if (restTimeLeft <= 0) {
+            skipRest();
+          }
+        }, 1000);
+      }
+
+      function updateRestDisplay() {
+        const mins = String(Math.floor(restTimeLeft / 60)).padStart(2, "0");
+        const secs = String(restTimeLeft % 60).padStart(2, "0");
+        document.getElementById(
+          "restTimerDisplay"
+        ).textContent = `${mins}:${secs}`;
+      }
+
+      window.adjustRestTimer = function (seconds) {
+        restTimeLeft = Math.max(0, restTimeLeft + seconds);
+        updateRestDisplay();
+      };
+
+      window.skipRest = function () {
+        clearInterval(restTimerInterval);
+        document.getElementById("restTimerOverlay").classList.remove("active");
+      };
+
+      // Progress Tracking
+      function updateProgress() {
+        const totalExercises = exercises.length;
+        const boxes = document.querySelectorAll(".exercise-box");
+        let completedCount = 0;
+
+        boxes.forEach((box, index) => {
+          const doneButtons = box.querySelectorAll(".check-btn.done");
+          const totalButtons = box.querySelectorAll(".check-btn");
+
+          if (
+            totalButtons.length > 0 &&
+            doneButtons.length === totalButtons.length
+          ) {
+            completedCount++;
+          }
+        });
+
+        const progress =
+          totalExercises > 0 ? (completedCount / totalExercises) * 100 : 0;
+        document.getElementById("progressBar").style.width = `${progress}%`;
+        document.getElementById(
+          "progressText"
+        ).textContent = `Exercise ${completedCount} of ${totalExercises} completed`;
+      }
+
+      // EMOM
+      let emomInterval, emomRound, emomTimeLeft, emomRounds;
+
+      window.startEMOM = function (rounds) {
+        emomRounds = rounds;
+        emomRound = 1;
+        emomTimeLeft = 60;
+        document.getElementById("emomOverlay").classList.add("active");
+        updateEMOMDisplay();
+        runEMOM();
+      };
+
+      function updateEMOMDisplay() {
+        const mins = String(Math.floor(emomTimeLeft / 60)).padStart(2, "0");
+        const secs = String(emomTimeLeft % 60).padStart(2, "0");
+        document.getElementById("emomTimer").textContent = `${mins}:${secs}`;
+        document.getElementById(
+          "emomRound"
+        ).textContent = `Round ${emomRound}/${emomRounds}`;
+      }
+
+      function runEMOM() {
+        clearInterval(emomInterval);
+        emomInterval = setInterval(() => {
+          emomTimeLeft--;
+          updateEMOMDisplay();
+
+          if (emomTimeLeft === 0) {
+            emomRound++;
+            if (emomRound > emomRounds) {
+              clearInterval(emomInterval);
+              document.getElementById("emomOverlay").classList.remove("active");
+            } else {
+              emomTimeLeft = 60;
+            }
+          }
+        }, 1000);
+      }
+
+      document.getElementById("exitEMOM").onclick = () => {
+        clearInterval(emomInterval);
+        document.getElementById("emomOverlay").classList.remove("active");
+      };
+
+      document.getElementById("pauseEMOM").onclick = () => {
+        clearInterval(emomInterval);
+      };
+
+      document.getElementById("resetEMOM").onclick = () => {
+        emomTimeLeft = 60;
+        updateEMOMDisplay();
+        runEMOM();
+      };
+
+      // Navigation
+      document.getElementById("startWorkoutBtn").onclick = () => {
+        document.getElementById("sessionScreen").classList.remove("active");
+        document.getElementById("workoutScreen").classList.add("active");
+        loadWorkout();
+      };
+
+      document.getElementById("backBtn").onclick = () => {
+        document.getElementById("workoutScreen").classList.remove("active");
+        document.getElementById("sessionScreen").classList.add("active");
+      };
+
+      document.getElementById("finishBtn").onclick = async () => {
+        try {
+          const confirmed = await ConfirmDialog.show(
+            "Finish this workout?",
+            "Finish Workout",
+            "Finish"
+          );
+          if (!confirmed) return;
+
+          clearInterval(timerInterval);
+
+          const notes = document.getElementById("workoutNotes").value.trim();
+
+          const history = JSON.parse(
+            localStorage.getItem("workoutHistory") || "[]"
+          );
+
+          const duration = startTime
+            ? Math.floor((Date.now() - startTime) / 1000)
+            : 0;
+
+          // Collect exercise notes from inputs
+          const notesArray = [];
+          document.querySelectorAll(".exercise-notes input").forEach((inp) => {
+            const idx = parseInt(inp.dataset.exerciseIndex, 10);
+            notesArray[idx] = inp.value.trim();
+          });
+
+          const newRecord = {
+            ...workout,
+            completedAt: new Date().toISOString(),
+            duration: duration,
+            notes: notesArray,
+            prs: [], // Store PRs achieved in this workout
+          };
+
+          // Check for PRs
+          const exerciseBoxes = document.querySelectorAll(".exercise-box");
+          let prCount = 0;
+
+          exerciseBoxes.forEach((box) => {
+            const name = box
+              .querySelector(".exercise-header span")
+              .textContent.split(". ")[1];
+            const type = box.querySelector(
+              ".exercise-header span:last-child"
+            ).textContent;
+
+            if (type === "STRENGTH") {
+              const inputs = box.querySelectorAll(".set-row");
+              let maxWeight = 0;
+              let maxReps = 0;
+
+              inputs.forEach((row) => {
+                const allInputs = row.querySelectorAll('input[type="number"]');
+                const repsInput = allInputs[0]; // First input is reps
+                const weightInput = allInputs[1]; // Second input is weight
+
+                const valReps = parseFloat(repsInput?.value || 0);
+                const valWeight = parseFloat(weightInput?.value || 0);
+
+                if (valWeight > maxWeight) {
+                  maxWeight = valWeight;
+                  maxReps = valReps;
+                } else if (valWeight === maxWeight && valReps > maxReps) {
+                  maxReps = valReps;
+                }
+              });
+
+              if (maxWeight > 0) {
+                const isPR = PRTracker.checkPR(name, maxWeight, maxReps);
+                if (isPR) {
+                  PRTracker.savePR(name, maxWeight, maxReps);
+                  newRecord.prs.push({
+                    exercise: name,
+                    weight: maxWeight,
+                    reps: maxReps,
+                  });
+                  prCount++;
+                }
+              }
+            }
+          });
+
+          history.push(newRecord);
+          localStorage.setItem("workoutHistory", JSON.stringify(history));
+
+          if (prCount > 0) {
+            Toast.success(`Workout complete! 🏆 ${prCount} New PR(s)!`);
+          } else {
+            Toast.success("Workout complete! Great job!");
+          }
+
+          setTimeout(() => (window.location.href = "history.html"), 2000);
+        } catch (err) {
+          console.error("Error saving workout:", err);
+          Toast.error("Error saving workout: " + err.message);
+        }
+      };
+    </script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <!-- Auth Scripts -->
+    <script src="firebase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="cloud-sync.js"></script>
+    <script src="auth-guard.js"></script>
+
+    <script src="theme-toggle.js"></script>
+    <script src="keyboard-shortcuts.js"></script>
+    <script src="toast.js"></script>
+    <script src="confirm-dialog.js"></script>
+    <script src="rest-timer.js"></script>
+    <script src="pr-tracker.js"></script>
+  </body>
+</html>

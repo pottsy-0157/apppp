@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workout Reports</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <a href="index.html" class="logo">PROGRESS<span>TRACKER</span></a>
+        <div style="display: flex; gap: 1rem">
+          <a href="stats.html" class="btn btn-sm btn-secondary">Stats</a>
+          <a href="history.html" class="btn btn-sm btn-secondary">History</a>
+        </div>
+      </div>
+
+      <h2>Workout Reports</h2>
+      <p style="color: var(--text-muted); margin-bottom: 2rem">
+        View and export detailed reports of your training progress.
+      </p>
+
+      <!-- Report Type Selector -->
+      <div style="margin-bottom: 2rem">
+        <div class="btn-group">
+          <button
+            class="btn active"
+            id="weeklyBtn"
+            onclick="showReport('weekly')"
+          >
+            <i class="fas fa-calendar-week"></i> Weekly
+          </button>
+          <button class="btn" id="monthlyBtn" onclick="showReport('monthly')">
+            <i class="fas fa-calendar-alt"></i> Monthly
+          </button>
+        </div>
+      </div>
+
+      <!-- Report Display -->
+      <div class="card" id="reportCard">
+        <div
+          class="card-header"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h3 id="reportTitle">This Week</h3>
+          <button
+            class="btn btn-sm btn-primary"
+            onclick="exportCurrentReport()"
+          >
+            <i class="fas fa-download"></i> Export
+          </button>
+        </div>
+
+        <div id="reportContent"></div>
+      </div>
+    </div>
+
+    <script src="theme-toggle.js"></script>
+    <script src="toast.js"></script>
+    <script src="reports.js"></script>
+    <script>
+      let currentReport = null;
+      let currentType = "weekly";
+
+      function showReport(type) {
+        currentType = type;
+
+        // Update button states
+        document
+          .getElementById("weeklyBtn")
+          .classList.toggle("active", type === "weekly");
+        document
+          .getElementById("monthlyBtn")
+          .classList.toggle("active", type === "monthly");
+
+        // Generate report
+        currentReport =
+          type === "weekly"
+            ? Reports.generateWeeklyReport()
+            : Reports.generateMonthlyReport();
+
+        // Update title
+        document.getElementById("reportTitle").textContent =
+          currentReport.period;
+
+        // Render report
+        renderReport(currentReport);
+      }
+
+      function renderReport(report) {
+        const content = document.getElementById("reportContent");
+
+        content.innerHTML = `
+          <div class="report-summary">
+            <div class="report-stat">
+              <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <i class="fas fa-dumbbell"></i>
+              </div>
+              <div>
+                <div class="stat-value">${report.totalWorkouts}</div>
+                <div class="stat-label">Total Workouts</div>
+              </div>
+            </div>
+
+            <div class="report-stat">
+              <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <i class="fas fa-clock"></i>
+              </div>
+              <div>
+                <div class="stat-value">${report.totalTime}</div>
+                <div class="stat-label">Total Time</div>
+              </div>
+            </div>
+
+            <div class="report-stat">
+              <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <i class="fas fa-trophy"></i>
+              </div>
+              <div>
+                <div class="stat-value">${report.totalPRs}</div>
+                <div class="stat-label">Personal Records</div>
+              </div>
+            </div>
+
+            <div class="report-stat">
+              <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <i class="fas fa-list"></i>
+              </div>
+              <div>
+                <div class="stat-value">${report.uniqueExercises}</div>
+                <div class="stat-label">Unique Exercises</div>
+              </div>
+            </div>
+          </div>
+
+          ${
+            report.mostActiveDay
+              ? `
+            <div style="margin: 2rem 0; padding: 1rem; background: var(--panel-hover); border-radius: var(--radius-sm);">
+              <strong>Most Active Day:</strong> ${report.mostActiveDay}
+            </div>
+          `
+              : ""
+          }
+
+          <div style="margin-top: 2rem;">
+            <h4 style="margin-bottom: 1rem;">Workout Log</h4>
+            ${
+              report.workouts.length > 0
+                ? `
+              <div class="workout-log">
+                ${report.workouts
+                  .map((w) => {
+                    const date = new Date(w.completedAt).toLocaleDateString(
+                      "en-GB",
+                      {
+                        weekday: "short",
+                        day: "numeric",
+                        month: "short",
+                      }
+                    );
+                    const duration = Math.floor((w.duration || 0) / 60);
+                    return `
+                    <div class="log-entry">
+                      <div class="log-header">
+                        <strong>${w.name}</strong>
+                        <span style="color: var(--text-muted);">${date} • ${duration} min</span>
+                      </div>
+                      ${
+                        w.prs && w.prs.length > 0
+                          ? `
+                        <div class="log-prs">
+                          <i class="fas fa-trophy" style="color: var(--accent-color);"></i>
+                          ${w.prs
+                            .map(
+                              (pr) => `${pr.exercise} ${pr.weight}kg×${pr.reps}`
+                            )
+                            .join(", ")}
+                        </div>
+                      `
+                          : ""
+                      }
+                      ${
+                        w.notes
+                          ? `
+                        <div class="log-notes">${w.notes}</div>
+                      `
+                          : ""
+                      }
+                    </div>
+                  `;
+                  })
+                  .join("")}
+              </div>
+            `
+                : '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No workouts in this period.</p>'
+            }
+          </div>
+        `;
+      }
+
+      function exportCurrentReport() {
+        if (currentReport) {
+          Reports.exportReport(currentReport);
+        }
+      }
+
+      // Initial load
+      showReport("weekly");
+    </script>
+
+    <style>
+      .btn-group {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .report-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .report-stat {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--panel-hover);
+        border-radius: var(--radius-sm);
+      }
+
+      .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        flex-shrink: 0;
+      }
+
+      .workout-log {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .log-entry {
+        padding: 1rem;
+        background: var(--panel-hover);
+        border-radius: var(--radius-sm);
+        border-left: 3px solid var(--accent-color);
+      }
+
+      .log-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+      }
+
+      .log-prs {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+      }
+
+      .log-prs i {
+        margin-right: 0.5rem;
+      }
+
+      .log-notes {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-style: italic;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--border-color);
+      }
+    </style>
+  </body>
+</html>

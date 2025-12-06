@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Account - Progress Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      /* Account Page Specific Styles */
+      .account-hero {
+        margin-bottom: 2rem;
+      }
+
+      .profile-card {
+        background: var(--panel-color);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .profile-card:hover {
+        border-color: #4facfe;
+        box-shadow: 0 8px 20px rgba(79, 172, 254, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .profile-banner {
+        height: 120px;
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .profile-banner::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle,
+          rgba(79, 172, 254, 0.1) 0%,
+          transparent 70%
+        );
+        animation: bannerPulse 8s ease-in-out infinite;
+      }
+
+      @keyframes bannerPulse {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(10%, 10%);
+        }
+      }
+
+      .profile-content {
+        padding: 0 2rem 2rem;
+        text-align: center;
+      }
+
+      .avatar-wrapper {
+        position: relative;
+        display: inline-block;
+        margin-top: -50px;
+        margin-bottom: 1rem;
+      }
+
+      .user-avatar {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: #000;
+        box-shadow: 0 8px 24px rgba(79, 172, 254, 0.4);
+        border: 4px solid var(--bg-color);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .user-avatar::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(
+          45deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transform: rotate(45deg);
+        animation: avatarShine 3s infinite;
+      }
+
+      @keyframes avatarShine {
+        0% {
+          transform: translateX(-100%) translateY(-100%) rotate(45deg);
+        }
+        100% {
+          transform: translateX(100%) translateY(100%) rotate(45deg);
+        }
+      }
+
+      .user-avatar:hover {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 12px 32px rgba(79, 172, 254, 0.6);
+      }
+
+      .avatar-edit-btn {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #4facfe;
+        border: 2px solid var(--bg-color);
+        color: #000;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        box-shadow: 0 2px 8px rgba(79, 172, 254, 0.4);
+      }
+
+      .avatar-edit-btn:hover {
+        transform: scale(1.15) rotate(90deg);
+        background: #00f2fe;
+        box-shadow: 0 4px 12px rgba(79, 172, 254, 0.6);
+      }
+
+      .profile-name {
+        font-size: 1.8rem;
+        margin: 0 0 0.5rem 0;
+        font-weight: 800;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .profile-email {
+        color: var(--text-muted);
+        margin: 0 0 0.3rem 0;
+        font-size: 0.95rem;
+      }
+
+      .profile-meta {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        margin: 0 0 1.5rem 0;
+        opacity: 0.8;
+      }
+
+      /* Stats Grid */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .stat-card {
+        background: var(--panel-color);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s ease;
+      }
+
+      .stat-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .stat-card:hover {
+        border-color: #4facfe;
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(79, 172, 254, 0.2);
+      }
+
+      .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: #000;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
+      }
+
+      .stat-content {
+        flex: 1;
+      }
+
+      .stat-value {
+        font-size: 1.8rem;
+        font-weight: 900;
+        color: #4facfe;
+        line-height: 1;
+        margin-bottom: 0.3rem;
+      }
+
+      .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      /* Two Column Grid */
+      .two-column-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .card-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .card-header h3 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.1rem;
+      }
+
+      .card-header h3 i {
+        color: #4facfe;
+      }
+
+      /* Activity List */
+      .activity-list {
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      /* Custom Scrollbar */
+      .activity-list::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .activity-list::-webkit-scrollbar-track {
+        background: var(--bg-color);
+        border-radius: 3px;
+      }
+
+      .activity-list::-webkit-scrollbar-thumb {
+        background: #4facfe;
+        border-radius: 3px;
+      }
+
+      .activity-list::-webkit-scrollbar-thumb:hover {
+        background: #00f2fe;
+      }
+
+      .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem;
+        background: var(--panel-hover);
+        border-radius: var(--radius-sm);
+        margin-bottom: 0.5rem;
+        transition: all 0.2s;
+        border-left: 2px solid transparent;
+      }
+
+      .activity-item:hover {
+        background: #2a2a2a;
+        border-left-color: #4facfe;
+        transform: translateX(4px);
+      }
+
+      .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #000;
+        flex-shrink: 0;
+        font-size: 1.1rem;
+      }
+
+      .activity-details {
+        flex: 1;
+      }
+
+      .activity-name {
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+        font-size: 0.95rem;
+      }
+
+      .activity-time {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--text-muted);
+      }
+
+      .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+      }
+
+      /* Weekly Progress */
+      .weekly-progress {
+        padding: 1rem;
+      }
+
+      .progress-stat {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+      }
+
+      .progress-label {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+      }
+
+      .progress-value {
+        font-weight: 700;
+        color: #4facfe;
+      }
+
+      .progress-bar-container {
+        height: 12px;
+        background: #1a1a1a;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+        position: relative;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+        transition: width 0.5s ease;
+        border-radius: 6px;
+        box-shadow: 0 0 10px rgba(79, 172, 254, 0.5);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .progress-bar::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        animation: progressShine 2s infinite;
+      }
+
+      @keyframes progressShine {
+        0% {
+          left: -100%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+
+      /* Settings */
+      .settings-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .setting-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: var(--panel-hover);
+        border-radius: var(--radius-sm);
+        transition: all 0.2s;
+        border-left: 2px solid transparent;
+      }
+
+      .setting-item:hover {
+        background: #2a2a2a;
+        border-left-color: #4facfe;
+        transform: translateX(4px);
+      }
+
+      .setting-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .setting-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #000;
+      }
+
+      .setting-title {
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+      }
+
+      .setting-description {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      /* Toggle Switch */
+      .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 52px;
+        height: 28px;
+        flex-shrink: 0;
+      }
+
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        margin: 0;
+      }
+
+      .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #333;
+        transition: 0.3s;
+        border-radius: 34px;
+      }
+
+      .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 20px;
+        width: 20px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.3s;
+        border-radius: 50%;
+      }
+
+      input:checked + .toggle-slider {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+      }
+
+      input:checked + .toggle-slider:before {
+        transform: translateX(24px);
+      }
+
+      /* Action Buttons */
+      .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+
+      .action-btn {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        background: var(--panel-hover);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: left;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .action-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(79, 172, 254, 0.1),
+          transparent
+        );
+        transition: left 0.3s;
+      }
+
+      .action-btn:hover::before {
+        left: 100%;
+      }
+
+      .action-btn i {
+        font-size: 1.5rem;
+        width: 40px;
+        display: flex;
+        justify-content: center;
+        transition: transform 0.2s;
+      }
+
+      .action-btn:hover i {
+        transform: scale(1.1);
+      }
+
+      .action-title {
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+      }
+
+      .action-description {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .export-btn:hover {
+        border-color: #4facfe;
+        background: rgba(79, 172, 254, 0.1);
+        transform: translateX(4px);
+      }
+
+      .warning-btn:hover {
+        border-color: #ff8c00;
+        background: rgba(255, 140, 0, 0.1);
+        transform: translateX(4px);
+      }
+
+      .danger-btn:hover {
+        border-color: var(--danger-color);
+        background: rgba(255, 68, 68, 0.1);
+        transform: translateX(4px);
+      }
+
+      /* Enhanced Card Styling */
+      .card {
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+      }
+
+      .card:hover {
+        border-color: rgba(79, 172, 254, 0.3);
+        box-shadow: 0 4px 12px rgba(79, 172, 254, 0.1);
+      }
+
+      /* Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: var(--panel-color);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-color);
+        max-width: 500px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      }
+
+      .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .modal-header h3 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .modal-header h3 i {
+        color: #4facfe;
+      }
+
+      .modal-close {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        font-size: 1.5rem;
+        cursor: pointer;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s;
+      }
+
+      .modal-close:hover {
+        background: var(--panel-hover);
+        color: #4facfe;
+        transform: rotate(90deg);
+      }
+
+      .modal-body {
+        padding: 1.5rem;
+      }
+
+      .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+      }
+
+      .input-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .input-group label i {
+        color: #4facfe;
+      }
+
+      /* Color Grid */
+      .color-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+      }
+
+      .color-option {
+        aspect-ratio: 1;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        border: 3px solid transparent;
+        transition: all 0.2s;
+      }
+
+      .color-option:hover {
+        transform: scale(1.1);
+        border-color: #4facfe;
+      }
+
+      .color-option.selected {
+        border-color: #4facfe;
+        box-shadow: 0 0 15px rgba(79, 172, 254, 0.5);
+      }
+
+      @media (max-width: 768px) {
+        .stats-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .two-column-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .profile-content {
+          padding: 0 1rem 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <a href="index.html" class="logo">PROGRESS<span>TRACKER</span></a>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap">
+          <a href="workouts.html" class="btn btn-sm btn-secondary">Workouts</a>
+          <a href="history.html" class="btn btn-sm btn-secondary">History</a>
+          <a href="admin.html" class="btn btn-sm btn-secondary">Admin</a>
+        </div>
+      </div>
+
+      <!-- Hero Section with Profile -->
+      <div class="account-hero">
+        <div class="profile-card">
+          <div class="profile-banner"></div>
+          <div class="profile-content" style="padding-top: 2rem;">
+            <h2 id="usernameDisplay" class="profile-name">User</h2>
+            <p id="emailDisplay" class="profile-email">user@example.com</p>
+            <p id="memberSince" class="profile-meta">Member since Nov 2025</p>
+            <button id="editProfileBtn" class="btn btn-primary">
+              <i class="fas fa-edit"></i> Edit Profile
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: #333">
+            <i class="fas fa-dumbbell"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value" id="totalWorkouts">0</div>
+            <div class="stat-label">Total Workouts</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background: #333">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value" id="totalTime">0h</div>
+            <div class="stat-label">Total Time</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background: #333">
+            <i class="fas fa-fire"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value" id="currentStreak">0</div>
+            <div class="stat-label">Day Streak</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background: #333">
+            <i class="fas fa-trophy"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value" id="bestStreak">0</div>
+            <div class="stat-label">Best Streak</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity & Progress Section -->
+      <div class="two-column-grid">
+        <!-- Recent Activity -->
+        <div class="card activity-card">
+          <div class="card-header">
+            <h3><i class="fas fa-chart-line"></i> Recent Activity</h3>
+          </div>
+          <div id="recentActivityList" class="activity-list">
+            <div class="empty-state">
+              <i class="fas fa-calendar-alt"></i>
+              <p>No recent workouts</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Progress -->
+        <div class="card progress-card">
+          <div class="card-header">
+            <h3><i class="fas fa-calendar-week"></i> This Week</h3>
+          </div>
+          <div class="weekly-progress">
+            <div class="progress-stat">
+              <span class="progress-label">Workouts Completed</span>
+              <span class="progress-value" id="weekWorkouts">0 / 7</span>
+            </div>
+            <div class="progress-bar-container">
+              <div
+                class="progress-bar"
+                id="weekProgressBar"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div class="progress-stat" style="margin-top: 1rem">
+              <span class="progress-label">Time This Week</span>
+              <span class="progress-value" id="weekTime">0h 0m</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Section -->
+      <div class="card settings-card">
+        <div class="card-header">
+          <h3><i class="fas fa-cog"></i> Preferences</h3>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-icon">
+                <i class="fas fa-bell"></i>
+              </div>
+              <div>
+                <div class="setting-title">Push Notifications</div>
+                <div class="setting-description">
+                  Receive workout reminders and updates
+                </div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="notificationsToggle" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-icon">
+                <i class="fas fa-moon"></i>
+              </div>
+              <div>
+                <div class="setting-title">Dark Mode</div>
+                <div class="setting-description">
+                  Use dark theme across the app
+                </div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="darkModeToggle" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-icon">
+                <i class="fas fa-save"></i>
+              </div>
+              <div>
+                <div class="setting-title">Auto-save Progress</div>
+                <div class="setting-description">
+                  Automatically save your workout data
+                </div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="autoSaveToggle" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-icon">
+                <i class="fas fa-volume-up"></i>
+              </div>
+              <div>
+                <div class="setting-title">Sound Effects</div>
+                <div class="setting-description">
+                  Play sounds for timer and completion
+                </div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="soundToggle" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <button
+          id="saveSettingsBtn"
+          class="btn btn-primary btn-block"
+          style="margin-top: 1.5rem"
+        >
+          <i class="fas fa-check"></i> Save Settings
+        </button>
+      </div>
+
+      <!-- Data Management Section -->
+      <div class="card danger-zone-card">
+        <div class="card-header">
+          <h3><i class="fas fa-shield-alt"></i> Data & Privacy</h3>
+        </div>
+
+        <div class="action-buttons">
+          <button id="exportDataBtn" class="action-btn export-btn">
+            <i class="fas fa-download"></i>
+            <div>
+              <div class="action-title">Export Data</div>
+              <div class="action-description">
+                Download all your workout data
+              </div>
+            </div>
+          </button>
+
+          <button id="clearHistoryBtn" class="action-btn warning-btn">
+            <i class="fas fa-eraser"></i>
+            <div>
+              <div class="action-title">Clear History</div>
+              <div class="action-description">Delete all workout records</div>
+            </div>
+          </button>
+
+          <button id="deleteAccountBtn" class="action-btn danger-btn">
+            <i class="fas fa-trash"></i>
+            <div>
+              <div class="action-title">Delete Everything</div>
+              <div class="action-description">Permanently delete all data</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sign Out Section -->
+      <div style="text-align: center; margin: 3rem 0">
+        <button id="signOutBtn" class="btn btn-secondary">
+          <i class="fas fa-sign-out-alt"></i> Sign Out
+        </button>
+      </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3><i class="fas fa-user-edit"></i> Edit Profile</h3>
+          <button class="modal-close" id="closeModalBtn">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="input-group">
+            <label><i class="fas fa-user"></i> Username</label>
+            <input
+              type="text"
+              id="usernameInput"
+              placeholder="Enter your name"
+            />
+          </div>
+
+          <div class="input-group">
+            <label><i class="fas fa-envelope"></i> Email</label>
+            <input
+              type="email"
+              id="emailInput"
+              placeholder="Enter your email"
+            />
+          </div>
+
+          <div class="input-group">
+            <label><i class="fas fa-info-circle"></i> Bio (Optional)</label>
+            <textarea
+              id="bioInput"
+              placeholder="Tell us about yourself..."
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancelEditBtn" class="btn btn-secondary">Cancel</button>
+          <button id="saveProfileBtn" class="btn btn-primary">
+            <i class="fas fa-save"></i> Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <!-- Auth Scripts -->
+    <script src="firebase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="cloud-sync.js"></script>
+    <script src="auth-guard.js"></script>
+
+    <script src="theme-toggle.js"></script>
+    <script src="toast.js"></script>
+    <script src="confirm-dialog.js"></script>
+    <script src="data-manager.js"></script>
+    <script src="bottom-nav.js"></script>
+    <script src="sounds.js"></script>
+    <script src="account.js"></script>
+
+    <script>
+// Update user info from Firebase auth
+      if (window.firebaseAuth) {
+        firebaseAuth.onAuthStateChanged((user) => {
+          if (user) {
+            document.getElementById("emailDisplay").textContent = user.email;
+            const firstLetter = user.email.charAt(0).toUpperCase();
+            document.getElementById("userInitials").textContent = firstLetter;
+            const username = user.email.split("@")[0];
+            document.getElementById("usernameDisplay").textContent = username;
+
+            if (user.metadata && user.metadata.creationTime) {
+              const created = new Date(user.metadata.creationTime);
+              const monthYear = created.toLocaleDateString("en-US", {
+                month: "short",
+                year: "numeric",
+              });
+              document.getElementById(
+                "memberSince"
+              ).textContent = `Member since ${monthYear}`;
+            }
+          }
+        });
+      }
+
+// Edit Profile Modal Functionality
+const editProfileBtn = document.getElementById('editProfileBtn');
+const editProfileModal = document.getElementById('editProfileModal');
+const cancelEditBtn = document.getElementById('cancelEditBtn');
+const saveProfileBtn = document.getElementById('saveProfileBtn');
+const usernameInput = document.getElementById('usernameInput');
+const emailInput = document.getElementById('emailInput');
+const bioInput = document.getElementById('bioInput');
+
+// Open modal
+editProfileBtn?.addEventListener('click', () => {
+  // Load current values
+  usernameInput.value = document.getElementById('usernameDisplay').textContent;
+  emailInput.value = document.getElementById('emailDisplay').textContent;
+  bioInput.value = localStorage.getItem('userBio') || '';
+  
+  editProfileModal.classList.add('active');
+});
+
+// Close modal
+cancelEditBtn?.addEventListener('click', () => {
+  editProfileModal.classList.remove('active');
+});
+
+// Close on background click
+editProfileModal?.addEventListener('click', (e) => {
+  if (e.target === editProfileModal) {
+    editProfileModal.classList.remove('active');
+  }
+});
+
+// Save changes
+saveProfileBtn?.addEventListener('click', () => {
+  const newUsername = usernameInput.value.trim();
+  const newBio = bioInput.value.trim();
+  
+  if (newUsername) {
+    // Update display
+    document.getElementById('usernameDisplay').textContent = newUsername;
+    
+    // Save to localStorage
+    localStorage.setItem('username', newUsername);
+    if (newBio) {
+      localStorage.setItem('userBio', newBio);
+    }
+    
+    // Close modal
+    editProfileModal.classList.remove('active');
+    
+    if (window.Toast) {
+      Toast.success('Profile updated!');
+    }
+  } else {
+    if (window.Toast) {
+      Toast.error('Username is required');
+    } else {
+      alert('Username is required');
+    }
+  }
+});
+
+// Load saved username on page load
+const savedUsername = localStorage.getItem('username');
+if (savedUsername) {
+  document.getElementById('usernameDisplay').textContent = savedUsername;
+}
+
+      // Add new auth buttons to Data & Privacy section
+      const dataSection = document.querySelector(
+        ".danger-zone-card .action-buttons"
+      );
+      if (dataSection) {
+        // Logout button
+        const logoutBtn = document.createElement("button");
+        logoutBtn.className = "action-btn warning-btn";
+        logoutBtn.innerHTML = `
+    <i class="fas fa-sign-out-alt"></i>
+    <div>
+      <div class="action-title">Logout</div>
+      <div class="action-description">Sign out of your account</div>
+    </div>
+  `;
+        logoutBtn.addEventListener("click", async () => {
+          if (confirm("Logout from your account?")) {
+            if (window.Auth) await Auth.signOut();
+          }
+        });
+
+        // Change password button
+        const passwordBtn = document.createElement("button");
+        passwordBtn.className = "action-btn export-btn";
+        passwordBtn.innerHTML = `
+    <i class="fas fa-key"></i>
+    <div>
+      <div class="action-title">Change Password</div>
+      <div class="action-description">Update your password</div>
+    </div>
+  `;
+        passwordBtn.addEventListener("click", async () => {
+          const newPass = prompt("Enter new password (min 6 characters):");
+          if (newPass && newPass.length >= 6) {
+            try {
+              if (window.Auth) {
+                await Auth.updatePassword(newPass);
+                Toast.success("Password updated!");
+              }
+            } catch (error) {
+              Toast.error(error.message);
+            }
+          }
+        });
+
+        // Manual sync button
+        const syncBtn = document.createElement("button");
+        syncBtn.className = "action-btn export-btn";
+        syncBtn.id = "manualSyncBtn";
+        syncBtn.innerHTML = `
+    <i class="fas fa-sync"></i>
+    <div>
+      <div class="action-title">Manual Sync</div>
+      <div class="action-description">Sync data to cloud now</div>
+    </div>
+  `;
+        syncBtn.addEventListener("click", async () => {
+          if (window.CloudSync) {
+            syncBtn.disabled = true;
+            syncBtn.querySelector(".action-title").textContent = "Syncing...";
+            await CloudSync.manualSync();
+            syncBtn.querySelector(".action-title").textContent = "Manual Sync";
+            syncBtn.disabled = false;
+          }
+        });
+
+        // Add buttons at the top of the section
+        dataSection.insertBefore(syncBtn, dataSection.firstChild);
+        dataSection.insertBefore(passwordBtn, dataSection.firstChild);
+        dataSection.insertBefore(logoutBtn, dataSection.firstChild);
+      }
+
+      // Update delete account to use Firebase
+      const deleteBtn = document.getElementById("deleteAccountBtn");
+      if (deleteBtn) {
+        // Remove old listeners
+        const newDeleteBtn = deleteBtn.cloneNode(true);
+        deleteBtn.parentNode.replaceChild(newDeleteBtn, deleteBtn);
+
+        newDeleteBtn.addEventListener("click", async () => {
+          const confirmed = confirm(
+            "⚠️ This will DELETE your account and ALL data permanently!"
+          );
+          if (confirmed && prompt("Type DELETE to confirm:") === "DELETE") {
+            try {
+              if (window.Auth) await Auth.deleteAccount();
+            } catch (error) {
+              Toast.error(error.message);
+            }
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

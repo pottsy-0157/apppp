@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Progress Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .user-menu {
+        position: absolute;
+        top: 2rem;
+        right: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .user-email {
+        color: white;
+        font-size: 0.9rem;
+        opacity: 0.9;
+      }
+
+      .btn-logout {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+      }
+
+      .btn-logout:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .sync-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+      }
+
+      .sync-dot {
+        width: 8px;
+        height: 8px;
+        background: #22c55e;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="landing-hero">
+      <div id="userMenu" class="user-menu" style="display: none">
+        <span class="user-email" id="userEmail"></span>
+        <button id="logoutBtn" class="btn-logout">Logout</button>
+      </div>
+
+      <div class="logo" style="margin-bottom: 2rem">
+        PROGRESS<span>TRACKER</span>
+      </div>
+      <h1 class="landing-title">UNLEASH<br />YOUR POTENTIAL</h1>
+      <div class="landing-subtitle">
+        Track your workouts, achieve your goals
+      </div>
+
+      <div
+        id="syncStatus"
+        style="display: none; margin-top: 1rem; text-align: center"
+      >
+        <div class="sync-indicator">
+          <div class="sync-dot"></div>
+          <span>Synced across devices</span>
+        </div>
+      </div>
+
+      <div
+        style="
+          display: flex;
+          gap: 1rem;
+          justify-content: center;
+          margin-top: 2rem;
+          flex-wrap: wrap;
+        "
+      >
+        <a href="workouts.html" class="btn btn-secondary">Training Plan</a>
+        <a href="goals.html" class="btn btn-secondary">Goals</a>
+        <a href="exercises.html" class="btn btn-secondary">Exercises</a>
+        <a href="stats.html" class="btn btn-secondary">Stats</a>
+        <a
+          id="loginLink"
+          href="login.html"
+          class="btn btn-secondary"
+          style="
+            display: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+          "
+          >Login</a
+        >
+      </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script src="firebase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="cloud-sync.js"></script>
+
+    <script>
+      // Update UI based on auth state
+      if (window.firebaseAuth) {
+        firebaseAuth.onAuthStateChanged((user) => {
+          const userMenu = document.getElementById("userMenu");
+          const loginLink = document.getElementById("loginLink");
+          const syncStatus = document.getElementById("syncStatus");
+
+          if (user) {
+            // User is logged in
+            document.getElementById("userEmail").textContent = user.email;
+            userMenu.style.display = "flex";
+            loginLink.style.display = "none";
+            syncStatus.style.display = "block";
+          } else {
+            // User is not logged in
+            userMenu.style.display = "none";
+            loginLink.style.display = "inline-block";
+            syncStatus.style.display = "none";
+          }
+        });
+      }
+
+      // Logout handler
+      document
+        .getElementById("logoutBtn")
+        ?.addEventListener("click", async () => {
+          if (window.Auth) {
+            await Auth.signOut();
+          }
+        });
+    </script>
+
+    <script src="keyboard-shortcuts.js"></script>
+    <script src="bottom-nav.js"></script>
+    <script src="sounds.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

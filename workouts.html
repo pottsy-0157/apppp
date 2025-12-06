@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workout Detail</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <a href="index.html" class="logo">PROGRESS<span>TRACKER</span></a>
+      </div>
+
+      <div class="calendar-view" id="calendarView">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <h2>Schedule</h2>
+          <button class="btn btn-sm btn-secondary" id="hideViewBtn">
+            Hide
+          </button>
+        </div>
+
+        <div
+          class="week-controls"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <button id="prevWeek" class="btn btn-sm btn-secondary">←</button>
+          <div id="weekLabel" style="font-weight: bold"></div>
+          <button id="nextWeek" class="btn btn-sm btn-secondary">→</button>
+        </div>
+        <div id="weekGrid" class="week-grid"></div>
+      </div>
+
+      <h2 style="margin-bottom: 1rem">Workouts</h2>
+      <div id="workoutsContainer" class="workout-list"></div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const hideViewBtn = document.getElementById("hideViewBtn");
+        const calendarView = document.getElementById("calendarView");
+        const container = document.getElementById("workoutsContainer");
+        const weekGridEl = document.getElementById("weekGrid");
+        const weekLabelEl = document.getElementById("weekLabel");
+        const prevBtn = document.getElementById("prevWeek");
+        const nextBtn = document.getElementById("nextWeek");
+
+        const daysOrder = [
+          "MONDAY",
+          "TUESDAY",
+          "WEDNESDAY",
+          "THURSDAY",
+          "FRIDAY",
+          "SATURDAY",
+          "SUNDAY",
+        ];
+        const shortToAdmin = {
+          Mon: "MONDAY",
+          Tue: "TUESDAY",
+          Wed: "WEDNESDAY",
+          Thu: "THURSDAY",
+          Fri: "FRIDAY",
+          Sat: "SATURDAY",
+          Sun: "SUNDAY",
+        };
+
+        hideViewBtn.addEventListener("click", () => {
+          calendarView.classList.toggle("hidden");
+          hideViewBtn.textContent = calendarView.classList.contains("hidden")
+            ? "Show calendar"
+            : "Hide calendar";
+        });
+
+        function getWeekNumber(date = new Date()) {
+          const d = new Date(
+            Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+          );
+          const dayNum = d.getUTCDay() || 7;
+          d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+          const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+          return Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
+        }
+
+        function loadWorkouts() {
+          let workouts = JSON.parse(localStorage.getItem("workouts") || "[]");
+          const currentWeek = getWeekNumber();
+
+          // Add weekNumber to existing workouts if missing
+          workouts = workouts.map((w) => ({
+            ...w,
+            weekNumber: w.weekNumber || currentWeek,
+          }));
+
+          if (workouts.length > 0) {
+            localStorage.setItem("workouts", JSON.stringify(workouts));
+          }
+
+          return workouts;
+        }
+
+        function renderWorkouts() {
+          container.innerHTML = "";
+          const workouts = loadWorkouts();
+          const viewWeek = getWeekNumber(cal_weekStart);
+          const realCurrentWeek = getWeekNumber();
+
+          // Match grid locking logic: if view is future, don't show
+          if (viewWeek > realCurrentWeek) {
+            container.innerHTML =
+              "<p style='text-align:center;opacity:0.7;'>Future workouts are locked.</p>";
+            return;
+          }
+
+          // Show all workouts (recurring)
+          const thisWeek = workouts;
+
+          if (!thisWeek.length) {
+            container.innerHTML =
+              "<p style='text-align:center;opacity:0.7;'>No workouts set.</p>";
+            return;
+          }
+          daysOrder.forEach((day) => {
+            const dayWorkouts = thisWeek.filter((w) => w.day === day);
+            if (dayWorkouts.length) {
+              const dayHeader = document.createElement("h2");
+              dayHeader.textContent = day;
+              container.appendChild(dayHeader);
+              dayWorkouts.forEach((w) => {
+                const div = document.createElement("div");
+                div.className = "workout-card-item";
+
+                // Determine icon
+                let icon = "fa-dumbbell";
+                const lowerName = w.name.toLowerCase();
+                if (
+                  lowerName.includes("cardio") ||
+                  lowerName.includes("hiit") ||
+                  lowerName.includes("run")
+                ) {
+                  icon = "fa-heart-pulse";
+                } else if (
+                  lowerName.includes("yoga") ||
+                  lowerName.includes("mobility")
+                ) {
+                  icon = "fa-person-praying";
+                }
+
+                // Count exercises
+                const exerciseCount = w.details
+                  ? w.details.split("\n").filter((l) => l.trim()).length
+                  : 0;
+
+                div.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="
+                            width: 40px;
+                            height: 40px;
+                            background: rgba(255, 215, 0, 0.1);
+                            border-radius: 50%;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            color: var(--accent-color);
+                        ">
+                            <i class="fas ${icon}"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin: 0; font-size: 1.1rem;">${
+                              w.name
+                            }</h3>
+                            <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">
+                                ${
+                                  w.time || "60 min"
+                                } • ${exerciseCount} Exercises
+                            </p>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span style="color: var(--text-muted); font-size: 0.8rem; font-style: italic; display: none; @media(min-width: 600px){display: block;}">
+                            ${w.encouragement || "Let's go!"}
+                        </span>
+                        <i class="fas fa-chevron-right" style="color: var(--text-muted);"></i>
+                    </div>
+                `;
+                div.addEventListener("click", () => {
+                  sessionStorage.setItem("selectedWorkout", JSON.stringify(w));
+                  window.location.href = "session.html";
+                });
+                container.appendChild(div);
+              });
+            }
+          });
+        }
+
+        // Calendar
+        let cal_weekStart = (() => {
+          const d = new Date();
+          const day = d.getDay();
+          const diff = day === 0 ? -6 : 1 - day;
+          d.setHours(12, 0, 0, 0);
+          d.setDate(d.getDate() + diff);
+          return d;
+        })();
+
+        function generateWeekCells() {
+          weekGridEl.innerHTML = "";
+          const start = new Date(cal_weekStart);
+          weekLabelEl.textContent = `Week of ${start.toLocaleDateString(
+            "en-GB",
+            { day: "numeric", month: "short" }
+          )}`;
+          for (let i = 0; i < 7; i++) {
+            const day = new Date(start);
+            day.setDate(start.getDate() + i);
+            const shortName = day.toLocaleDateString("en-GB", {
+              weekday: "short",
+            });
+            const cell = document.createElement("div");
+            cell.className = "day-cell";
+            cell.dataset.iso = day.toISOString();
+            const isToday = new Date().toDateString() === day.toDateString();
+            cell.innerHTML = `<div class="day-name">${shortName}${
+              isToday ? " • Today" : ""
+            }</div><div class="day-date">${day.getDate()}</div><div class="day-content"></div>`;
+            if (isToday) {
+              cell.style.border = "1px solid #f1c40f";
+              cell.style.boxShadow = "0 0 10px rgba(241,196,15,0.4)";
+            }
+            weekGridEl.appendChild(cell);
+          }
+        }
+
+        function renderWeekGrid() {
+          const workouts = loadWorkouts();
+          const mapByDay = workouts.reduce(
+            (a, w) => ((a[w.day] = (a[w.day] || []).concat(w)), a),
+            {}
+          );
+          const currentWeek = getWeekNumber();
+          document.querySelectorAll(".day-cell").forEach((cell) => {
+            const content = cell.querySelector(".day-content");
+            content.innerHTML = "";
+            const cellDate = new Date(cell.dataset.iso);
+            const cellWeek = getWeekNumber(cellDate);
+            const shortDay = cellDate.toLocaleDateString("en-GB", {
+              weekday: "short",
+            });
+            const adminDay = shortToAdmin[shortDay];
+            cell.querySelectorAll(".future-lock").forEach((l) => l.remove());
+            if (cellWeek > currentWeek) {
+              const lock = document.createElement("i");
+              lock.className = "fas fa-lock future-lock";
+              cell.appendChild(lock);
+              return;
+            }
+            (mapByDay[adminDay] || []).forEach((w) => {
+              const div = document.createElement("div");
+              div.className = "admin-session";
+              if (cellWeek < currentWeek) div.classList.add("past-session");
+              div.innerHTML = `<strong>${w.name}</strong><br>${
+                w.time || ""
+              }<br><small>${w.encouragement || ""}</small>`;
+              div.addEventListener("click", () => {
+                sessionStorage.setItem("selectedWorkout", JSON.stringify(w));
+                window.location.href = "session.html";
+              });
+              content.appendChild(div);
+            });
+          });
+        }
+
+        // --- KEEP THIS EXACT BLOCK ---
+        function refresh() {
+          generateWeekCells();
+          renderWeekGrid();
+          renderWorkouts();
+        }
+
+        prevBtn.onclick = () => {
+          cal_weekStart.setDate(cal_weekStart.getDate() - 7);
+          refresh();
+        };
+        nextBtn.onclick = () => {
+          cal_weekStart.setDate(cal_weekStart.getDate() + 7);
+          refresh();
+        };
+        window.addEventListener("storage", (e) => {
+          if (e.key === "workouts") refresh();
+        });
+
+        refresh();
+      });
+    </script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <!-- Auth Scripts -->
+    <script src="firebase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="cloud-sync.js"></script>
+    <script src="auth-guard.js"></script>
+
+    <script src="theme-toggle.js"></script>
+    <script src="toast.js"></script>
+    <script src="bottom-nav.js"></script>
+    <script src="sounds.js"></script>
+    <script src="workout-templates.js"></script>
+    <script></script>
+  </body>
+</html>

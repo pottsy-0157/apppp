@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercise Database — Progress Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <a href="index.html" class="logo">PROGRESS<span>TRACKER</span></a>
+        <div style="display: flex; gap: 1rem">
+          <a href="workouts.html" class="btn btn-sm btn-secondary">Workouts</a>
+          <a href="goals.html" class="btn btn-sm btn-secondary">Goals</a>
+          <a href="account.html" class="btn btn-sm btn-secondary">Account</a>
+        </div>
+      </div>
+
+      <h2 style="margin-bottom: 1.5rem">Exercise Database</h2>
+
+      <div class="card" style="margin-bottom: 2rem">
+        <div style="display: flex; gap: 1rem; margin-bottom: 1rem">
+          <input
+            type="text"
+            id="searchExercise"
+            placeholder="Search exercises..."
+            style="margin-bottom: 0"
+          />
+          <select id="filterMuscle" style="width: 150px; margin-bottom: 0">
+            <option value="all">All Muscles</option>
+            <option value="Chest">Chest</option>
+            <option value="Back">Back</option>
+            <option value="Legs">Legs</option>
+            <option value="Shoulders">Shoulders</option>
+            <option value="Arms">Arms</option>
+            <option value="Core">Core</option>
+            <option value="Cardio">Cardio</option>
+          </select>
+        </div>
+      </div>
+
+      <div
+        id="exercisesContainer"
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+          gap: 1rem;
+        "
+      >
+        <!-- Exercises will be rendered here -->
+      </div>
+
+      <!-- Exercise Detail Modal -->
+      <div
+        id="exerciseModal"
+        class="modal"
+        style="
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0, 0, 0, 0.9);
+          z-index: 2000;
+          align-items: center;
+          justify-content: center;
+        "
+      >
+        <div
+          class="card"
+          style="
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 1rem;
+            "
+          >
+            <h2 id="modalTitle" style="margin: 0">Exercise Name</h2>
+            <button
+              class="btn btn-sm btn-secondary"
+              onclick="document.getElementById('exerciseModal').style.display='none'"
+            >
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+
+          <div
+            style="
+              background: #000;
+              height: 300px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              border-radius: var(--radius-md);
+              margin-bottom: 1.5rem;
+              border: 1px solid var(--border-color);
+            "
+          >
+            <div style="text-align: center; color: var(--text-muted)">
+              <i
+                class="fas fa-play-circle"
+                style="font-size: 4rem; margin-bottom: 1rem"
+              ></i>
+              <p>GIF Placeholder</p>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1.5rem">
+            <span
+              id="modalMuscle"
+              style="
+                background: var(--panel-hover);
+                padding: 0.3rem 0.8rem;
+                border-radius: 20px;
+                font-size: 0.85rem;
+                color: var(--accent-color);
+              "
+              >Muscle Group</span
+            >
+            <span
+              id="modalEquipment"
+              style="
+                background: var(--panel-hover);
+                padding: 0.3rem 0.8rem;
+                border-radius: 20px;
+                font-size: 0.85rem;
+                margin-left: 0.5rem;
+              "
+              >Equipment</span
+            >
+          </div>
+
+          <h3>Instructions</h3>
+          <p
+            id="modalInstructions"
+            style="line-height: 1.6; color: var(--text-secondary)"
+          >
+            Instructions go here...
+          </p>
+
+          <h3 style="margin-top: 1.5rem">Tips</h3>
+          <ul
+            id="modalTips"
+            style="
+              color: var(--text-secondary);
+              padding-left: 1.2rem;
+              line-height: 1.6;
+            "
+          >
+            <li>Tip 1</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <!-- Auth Scripts -->
+    <script src="firebase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="cloud-sync.js"></script>
+    <script src="auth-guard.js"></script>
+
+    <script src="theme-toggle.js"></script>
+    <script src="bottom-nav.js"></script>
+    <script src="sounds.js"></script>
+    <script src="exercises.js"></script>
+  </body>
+</html>

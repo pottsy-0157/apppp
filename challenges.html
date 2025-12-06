@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Challenges & Leaderboard</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      .challenges-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .challenge-card {
+        background: var(--panel-color);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        display: flex;
+        gap: 1rem;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.2s;
+      }
+
+      .challenge-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent-color);
+      }
+
+      .challenge-card.completed {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 215, 0, 0.1) 0%,
+          var(--panel-color) 100%
+        );
+        border-color: var(--accent-color);
+      }
+
+      .challenge-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--bg-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--accent-color);
+        flex-shrink: 0;
+      }
+
+      .challenge-info {
+        flex: 1;
+      }
+
+      .challenge-info h4 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.1rem;
+      }
+
+      .challenge-info p {
+        margin: 0 0 1rem 0;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .challenge-progress {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .progress-bar {
+        flex: 1;
+        height: 6px;
+        background: var(--bg-color);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--accent-color);
+        border-radius: 3px;
+      }
+
+      .progress-text {
+        font-size: 0.8rem;
+        font-weight: bold;
+        color: var(--text-secondary);
+      }
+
+      .challenge-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        color: var(--accent-color);
+        font-size: 1.2rem;
+      }
+
+      /* Leaderboard Styles */
+      .leaderboard-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .leaderboard-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        background: var(--panel-hover);
+        border-radius: var(--radius-sm);
+        gap: 1rem;
+      }
+
+      .rank {
+        font-size: 1.2rem;
+        font-weight: 900;
+        color: var(--text-muted);
+        width: 40px;
+      }
+
+      .leaderboard-item:nth-child(1) .rank {
+        color: gold;
+      }
+      .leaderboard-item:nth-child(2) .rank {
+        color: silver;
+      }
+      .leaderboard-item:nth-child(3) .rank {
+        color: #cd7f32;
+      }
+
+      .pr-details {
+        flex: 1;
+      }
+
+      .pr-name {
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+      }
+
+      .pr-weight {
+        color: var(--accent-color);
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <a href="index.html" class="logo">PROGRESS<span>TRACKER</span></a>
+        <div style="display: flex; gap: 1rem">
+          <a href="workouts.html" class="btn btn-sm btn-secondary">Workouts</a>
+          <a href="history.html" class="btn btn-sm btn-secondary">History</a>
+          <a href="goals.html" class="btn btn-sm btn-secondary">Goals</a>
+          <a href="exercises.html" class="btn btn-sm btn-secondary"
+            >Exercises</a
+          >
+          <a href="account.html" class="btn btn-sm btn-secondary">Account</a>
+        </div>
+      </div>
+
+      <h2>Challenges & Records</h2>
+
+      <div class="card" style="margin-bottom: 2rem">
+        <div class="card-header">
+          <h3><i class="fas fa-trophy"></i> Active Challenges</h3>
+        </div>
+        <div id="challengesContainer" class="challenges-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3><i class="fas fa-medal"></i> Personal Records Leaderboard</h3>
+        </div>
+        <div id="prContainer" class="leaderboard-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <script src="theme-toggle.js"></script>
+    <script src="bottom-nav.js"></script>
+
+    <script src="sounds.js"></script>
+    <script src="challenges.js"></script>
+  </body>
+</html>

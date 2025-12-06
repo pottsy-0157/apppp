@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Body Measurements</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <a href="index.html" class="logo">PROGRESS<span>TRACKER</span></a>
+        <div style="display: flex; gap: 1rem">
+          <a href="workouts.html" class="btn btn-sm btn-secondary">Workouts</a>
+          <a href="history.html" class="btn btn-sm btn-secondary">History</a>
+          <a href="stats.html" class="btn btn-sm btn-secondary">Stats</a>
+        </div>
+      </div>
+
+      <h2>Body Measurements</h2>
+      <p style="color: var(--text-muted); margin-bottom: 2rem">
+        Track your weight, body composition, and other metrics over time.
+      </p>
+
+      <!-- Add Measurement Form -->
+      <div class="card" style="margin-bottom: 2rem">
+        <h3>Log New Measurement</h3>
+        <form id="measurementForm">
+          <label for="measurementDate">Date</label>
+          <input type="date" id="measurementDate" required />
+
+          <label for="weight">Weight (kg)</label>
+          <input
+            type="number"
+            id="weight"
+            step="0.1"
+            placeholder="75.5"
+            required
+          />
+
+          <label for="bodyFat">Body Fat % (optional)</label>
+          <input type="number" id="bodyFat" step="0.1" placeholder="15.0" />
+
+          <label for="notes">Notes (optional)</label>
+          <textarea
+            id="notes"
+            rows="3"
+            placeholder="How are you feeling? Any observations..."
+          ></textarea>
+
+          <button type="submit" class="btn btn-primary btn-block">
+            <i class="fas fa-plus"></i> Add Measurement
+          </button>
+        </form>
+      </div>
+
+      <!-- Measurement History -->
+      <div class="card">
+        <h3>Measurement History</h3>
+        <div id="measurementHistory"></div>
+      </div>
+    </div>
+
+    <script src="theme-toggle.js"></script>
+    <script src="toast.js"></script>
+    <script src="confirm-dialog.js"></script>
+    <script src="measurements.js"></script>
+  </body>
+</html>
